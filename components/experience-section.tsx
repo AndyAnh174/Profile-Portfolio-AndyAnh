@@ -2,6 +2,7 @@
 
 import React from "react";
 import { PROFILE_DATA, WorkExperienceItem } from "@/lib/profile-data";
+import { useLanguage } from "@/context/language-context";
 import {
   FaGraduationCap,
   FaBriefcase,
@@ -13,19 +14,20 @@ import {
 } from "react-icons/fa6";
 
 export function ExperienceSection() {
+  const { t } = useLanguage();
   return (
     <section id="experience" className="relative py-24 px-4 sm:px-8 max-w-7xl mx-auto">
       {/* Section Header */}
       <div className="flex flex-col items-center text-center mb-16">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-400 text-xs font-mono mb-4 backdrop-blur-md">
           <FaBriefcase className="h-3.5 w-3.5" />
-          <span>CAREER TRACK RECORD & ROLES</span>
+          <span>{t.experience.badge}</span>
         </div>
         <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold text-white tracking-tight font-sans">
-          Work Experience & Leadership
+          {t.experience.title}
         </h2>
         <p className="max-w-2xl text-sm sm:text-base text-zinc-400 mt-3 font-light">
-          Engineering roles across university infrastructure contracts, commercial enterprise system administration, research club leadership, and published security disclosures.
+          {t.experience.description}
         </p>
       </div>
 

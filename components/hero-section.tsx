@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { PROFILE_DATA } from "@/lib/profile-data";
+import { useLanguage } from "@/context/language-context";
 import { InfrastructureVisualizer } from "@/components/infrastructure-visualizer";
 import { Marquee } from "@/components/ui/marquee";
 import { SilkWaves } from "@/components/ui/silk-waves";
@@ -42,6 +43,7 @@ export function HeroSection({
 }: {
   onOpenTerminal?: () => void;
 }) {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
   const curlCommand = "curl -sSL https://andyanh174.dev/resume.sh | sh";
 
@@ -89,7 +91,7 @@ export function HeroSection({
           {/* Status Badge */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/40 text-emerald-400 text-xs font-mono mb-6 backdrop-blur-md shadow-lg shadow-emerald-950/40">
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>OPERATING PRODUCTION CLOUD PLATFORMS</span>
+            <span>{t.hero.badge}</span>
           </div>
 
           {/* Headline */}
@@ -101,11 +103,11 @@ export function HeroSection({
           </h1>
 
           <div className="text-sm font-mono text-cyan-400 font-semibold mb-4">
-            Infrastructure & DevOps Engineer | Data Engineering @ HCMUTE
+            {t.hero.role} • {t.hero.university}
           </div>
 
           <p className="text-base text-zinc-300 mb-6 leading-relaxed font-light">
-            Specialized in <span className="text-white font-medium">on-premise bare-metal provisioning (Proxmox VE & MikroTik)</span>, containerizing <span className="text-emerald-400 font-mono">14+ microservices with Kubernetes & Docker</span>, and automating <span className="text-white font-medium">Jenkins Blue/Green zero-downtime CI/CD</span>.
+            {t.hero.description}
           </p>
 
           {/* Quick CLI Trigger Bar */}
@@ -137,15 +139,15 @@ export function HeroSection({
           {/* Quick Metrics */}
           <div className="grid grid-cols-3 gap-3 w-full max-w-md">
             <div className="p-3 rounded-2xl border border-white/[0.08] bg-black/40 backdrop-blur-md">
-              <div className="text-xs font-mono text-zinc-400">SLA Uptime</div>
+              <div className="text-xs font-mono text-zinc-400">{t.hero.uptimeBadge}</div>
               <div className="text-xl font-bold font-mono text-emerald-400 mt-0.5">99.999%</div>
             </div>
             <div className="p-3 rounded-2xl border border-white/[0.08] bg-black/40 backdrop-blur-md">
-              <div className="text-xs font-mono text-zinc-400">Services</div>
-              <div className="text-xl font-bold font-mono text-cyan-400 mt-0.5">14+</div>
+              <div className="text-xs font-mono text-zinc-400">{t.hero.coresBadge}</div>
+              <div className="text-xl font-bold font-mono text-cyan-400 mt-0.5">56T / 196G</div>
             </div>
             <div className="p-3 rounded-2xl border border-white/[0.08] bg-black/40 backdrop-blur-md">
-              <div className="text-xs font-mono text-zinc-400">CVEs Disclosed</div>
+              <div className="text-xs font-mono text-zinc-400">{t.hero.cveBadge}</div>
               <div className="text-xl font-bold font-mono text-red-400 mt-0.5">2</div>
             </div>
           </div>

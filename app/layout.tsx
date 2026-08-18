@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { LanguageProvider } from "@/context/language-context";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -73,7 +74,9 @@ export default function RootLayout({
       )}
     >
       <body className="bg-[#030712] text-white min-h-screen selection:bg-emerald-500 selection:text-black">
-        <ThemeProvider>{children}</ThemeProvider>
+        <LanguageProvider>
+          <ThemeProvider>{children}</ThemeProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { PROFILE_DATA } from "@/lib/profile-data";
+import { useLanguage } from "@/context/language-context";
 import {
   SiGithub,
   SiGitlab,
@@ -17,6 +18,7 @@ import {
 } from "react-icons/fa6";
 
 export function FooterSection() {
+  const { t } = useLanguage();
   const [isSending, setIsSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -67,13 +69,13 @@ export function FooterSection() {
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono mb-4">
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>OPEN COMMUNICATION BRIDGE</span>
+                <span>{t.footer.badge}</span>
               </div>
               <h3 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-3">
-                Let&apos;s Architect Next-Gen Cloud Platforms
+                {t.footer.title}
               </h3>
               <p className="text-sm text-zinc-300 font-light leading-relaxed max-w-md mb-6">
-                Looking for DevOps automation, Kubernetes cluster optimization, GitOps implementation, or full-stack collaboration? Send an incident dispatch or reach out directly.
+                {t.footer.subtitle}
               </p>
 
               <div className="flex flex-wrap gap-3 text-xs font-mono">
@@ -107,7 +109,7 @@ export function FooterSection() {
             {/* Quick Dispatch Form */}
             <form onSubmit={handleSubmit} className="space-y-3 bg-black/60 p-6 rounded-2xl border border-white/10">
               <div className="text-xs font-mono text-zinc-400 mb-2 flex items-center justify-between">
-                <span>[FAST DISPATCH CHANNEL]</span>
+                <span>[{t.footer.badge}]</span>
                 <span className="text-emerald-400">READY</span>
               </div>
 
@@ -116,7 +118,7 @@ export function FooterSection() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="your.email@company.com"
+                  placeholder={t.footer.senderEmail}
                   required
                   className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs font-mono placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/50 transition-colors"
                 />
@@ -126,7 +128,7 @@ export function FooterSection() {
                 <textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Describe your infrastructure, deployment, or collaboration project..."
+                  placeholder={t.footer.message}
                   rows={3}
                   className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs font-mono placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/50 transition-colors resize-none"
                 />
@@ -152,17 +154,17 @@ export function FooterSection() {
                 {isSending ? (
                   <>
                     <span className="h-3.5 w-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>TRANSMITTING VIA SMTP...</span>
+                    <span>{t.footer.sending}</span>
                   </>
                 ) : submitted ? (
                   <>
                     <FaCheck className="h-3.5 w-3.5" />
-                    <span>DISPATCH TRANSMITTED TO ANDY&apos;S INBOX</span>
+                    <span>{t.footer.successMsg}</span>
                   </>
                 ) : (
                   <>
                     <FaPaperPlane className="h-3.5 w-3.5" />
-                    <span>TRANSMIT DISPATCH MESSAGE</span>
+                    <span>{t.footer.submit}</span>
                   </>
                 )}
               </button>
