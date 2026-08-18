@@ -1,0 +1,180 @@
+ \documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{multicol}
+\usepackage{titlesec}
+\usepackage{fontawesome5}
+\usepackage{xcolor}
+\usepackage{booktabs}
+
+% Cau hinh le giay
+\geometry{top=1.2cm,left=1.4cm,right=1.4cm,bottom=1.2cm}
+
+% ------------------  DEFINITIONS  ------------------
+\definecolor{academicblue}{RGB}{25,65,145}
+\definecolor{darkgray}{RGB}{64,64,64}
+
+% Cau hinh Link
+\hypersetup{
+    colorlinks=true,
+    linkcolor=academicblue,
+    urlcolor=academicblue,
+    citecolor=academicblue
+}
+
+% Cau hinh List (itemize)
+\setlist[itemize]{noitemsep, topsep=0pt, leftmargin=0.2in}
+\renewcommand{\labelitemi}{$\bullet$}
+
+% Cau hinh Tieu de Section
+\titleformat{\section}
+  {\color{academicblue}\large\bfseries\scshape}
+  {}{0em}{}[\color{academicblue}\titlerule]
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+
+% Lenh custom de hien thi header du an gon gang
+\newcommand{\resumeProjectHeading}[4]{
+    \noindent\textbf{#1} $|$ \emph{#2} \hfill \emph{#3}\\
+    {\textit{#4}} \vspace{-5pt}
+}
+
+% ------------------  DOCUMENT CONTENT  ------------------
+\begin{document}
+
+\raggedbottom
+
+% --- HEADER ---
+\begin{center}
+    {\Huge\textbf{\textsc{Ho Viet Anh}}} \\ \vspace{5pt}
+    \small
+    {\color{academicblue}\faPhone} +84 949 000 030 \hspace{15pt}
+    {\color{academicblue}\faEnvelope} \href{mailto:hovietanh147@gmail.com}{hovietanh147@gmail.com} \\ \vspace{3pt}
+    {\color{academicblue}\faLinkedin} \href{https://www.linkedin.com/in/andyanh174}{linkedin.com/in/andyanh174} \hspace{15pt}
+    {\color{academicblue}\faGithub} \href{https://github.com/AndyAnh174}{github.com/AndyAnh174}
+\end{center}
+
+% --- EDUCATION ---
+\section{{\faGraduationCap} Education}
+\noindent
+\textbf{Ho Chi Minh City University of Technology and Engineering} \hfill \textit{Sep 2023 -- Present}\\
+\emph{Bachelor of Engineering in Data Engineering} \hfill \textit{GPA: 3.01/4.0}
+
+% --- WORK EXPERIENCE ---
+\section{{\faBriefcase} Work Experience}
+
+\noindent
+\textbf{Aura Beauty} \hfill \textit{Mar 2026 -- Jun 2026}\\
+\emph{System Administrator (Fresher)} \hspace{6pt}
+\begin{itemize}
+    \item Maintained company systems, \textbf{IP camera (CCTV)} surveillance, and network infrastructure; configured \textbf{LAN/WAN}, \textbf{VPN}, and \textbf{TCP/IP} routing while diagnosing and resolving connectivity incidents.
+    \item Managed and verified \textbf{CI/CD pipelines} for internal projects, monitoring build stages and ensuring reliable deployment workflows.
+    \item Configured and serviced company hardware, including assembling, repairing, and maintaining PC workstations, IP cameras, and networking equipment.
+    \item Supported the development of a workflow \textbf{automation system} integrated with \textbf{LarkSuite} to streamline internal business operations and team communication.
+\end{itemize}
+\vspace{6pt}
+
+\noindent
+\textbf{Ho Chi Minh City University of Technology and Engineering (HCMUTE)} \hfill \textit{May 2025 -- Present}\\
+\emph{Infrastructure \& DevOps Engineer / Web Developer} \hspace{6pt} $\cdot$ \hspace{2pt} \textit{Part-time, Contracted}
+\begin{itemize}
+    \item Advised on server procurement and operated production university web services, managing uptime, deployments, and incident response for \href{https://hcmute.edu.vn}{hcmute.edu.vn}, \href{https://beta.hcmute.edu.vn}{beta.hcmute.edu.vn}, \href{https://chatbot.hcmute.edu.vn}{chatbot.hcmute.edu.vn}, \href{https://360.hcmute.edu.vn}{360.hcmute.edu.vn}, and \href{https://tuoitre.hcmute.edu.vn}{tuoitre.hcmute.edu.vn}.
+    \item Supported the design and development of internal web applications and platforms for the university, collaborating directly with faculty and IT departments.
+    \item Managed containerized deployments on on-premise bare-metal infrastructure with \textbf{Docker} and \textbf{Kubernetes}, handling monitoring, rolling updates, and security hardening.
+\end{itemize}
+
+% --- TECHNICAL SKILLS ---
+\section{{\faCode} Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+    \item{
+     \textbf{Infrastructure \& Networking}{: Docker, Kubernetes (K8s/k3s), Cloud (AWS, GCP), Linux (Debian/Ubuntu), Nginx, Traefik, Proxmox VE, MikroTik (RouterOS), VLANs, DNS, PPPoE, Bare-metal Provisioning} \\
+     \textbf{CI/CD \& Automation}{: Jenkins, GitHub Actions (self-hosted), GitLab CI, Blue/Green Deployment, Shell Script, Git, Agile/Scrum} \\
+     \textbf{Monitoring \& Observability}{: Prometheus, Grafana, Alertmanager, Loki, ELK Stack (Elasticsearch, Logstash, Kibana, Filebeat), LangSmith} \\
+     \textbf{Security \& Hardening}{: CrowdSec, ClamAV, Let's Encrypt SSL, JWT/OAuth2/Keycloak, Rate Limiting, Restic Backups} \\
+     \textbf{Backend \& Database}{: FastAPI, Django, Java Spring Boot, PostgreSQL, Redis, RabbitMQ, Elasticsearch}
+    }
+\end{itemize}
+
+% --- PROJECTS ---
+\section{{\faLaptopCode} Infrastructure \& DevOps Projects}
+
+% PROJECT - RAG CHATBOT (DevOps focus)
+\resumeProjectHeading
+    {Retrieval-Augmented Generation for Educational Domain}
+    {DevOps Engineer}
+    {Feb 2025 -- Present}
+    {Contracted by HCMUTE \href{https://chatbot.hcmute.edu.vn}{(chatbot.hcmute.edu.vn)}}
+
+\begin{itemize}
+    \item Architected and containerized the full application stack using \textbf{Docker}, ensuring consistent and reproducible environments across development, testing, and production.
+    \item Built automated CI/CD pipelines on \textbf{GitLab}, streamlining the workflow from code commit to deployment and significantly reducing manual deployment time.
+    \item Configured \textbf{Nginx} as a reverse proxy with SSL termination, implementing strict routing rules to integrate securely with university servers (\texttt{.edu.vn}).
+    \item Hardened system security by implementing \textbf{Rate Limiting} and \textbf{DoS protection} strategies to safeguard the API against high-traffic abuse.
+    \item Implemented LLMOps practices by integrating \textbf{LangSmith} for full-stack observability, enabling real-time tracing of RAG pipelines and debugging production latency issues.
+\end{itemize}
+\vspace{3pt}
+
+\newpage
+
+% PROJECT - HCMUTE UNIVERSITY PLATFORM (DevOps flagship)
+\resumeProjectHeading
+    {HCMUTE University ERP \& Website Platform}
+    {Infrastructure \& DevOps Engineer}
+    {Dec 2025 -- Present}
+    {Contracted by HCMUTE \href{https://beta.hcmute.edu.vn}{(beta.hcmute.edu.vn)}}
+
+\begin{itemize}
+    \item Advised on server procurement and provisioned the on-premise bare-metal infrastructure, containerizing 14 services with \textbf{Docker} across a 3-tier network, with \textbf{Keycloak} SSO/OAuth2 and \textbf{Portainer} managing both Docker and K8s workloads.
+    \item Built a \textbf{Jenkins} CI/CD pipeline with \textbf{Blue/Green zero-downtime deployment} --- dual slots, 90s health checks, Nginx hot-swap, auto-rollback --- plus JVM tuning (G1GC, ZGC) and \textbf{Liquibase} database migrations for the Spring Boot API.
+    \item Orchestrated the full stack on \textbf{Kubernetes (K8s)} for container orchestration and auto-scaling, managing deployments, services, ConfigMaps, and persistent volumes with Jenkins-triggered rolling updates to the cluster.
+    \item Deployed \textbf{Prometheus} and designed \textbf{Grafana} dashboards paired with \textbf{Alertmanager} to configure automated alert rules (node health, pod restarts, high latency, 5xx errors) routed directly to \textbf{Telegram/Slack}, alongside \textbf{Loki} and \textbf{ELK Stack} for centralized log aggregation.
+    \item Hardened security and operations with \textbf{Traefik} SSL, \textbf{CrowdSec} intrusion prevention (custom rate limiting, bot protection), \textbf{ClamAV}, \textbf{Restic} incremental backups, and deployed self-hosted \textbf{Ollama} LLM with \textbf{LangSmith} tracing.
+\end{itemize}
+
+% PROJECT - DONG THAP (self-hosted CI/CD + gov domain)
+\resumeProjectHeading
+    {Dong Thap Martyrs' Cemetery - Navigation Platform}
+    {DevOps Engineer}
+    {Jul 2024 -- Mar 2025}
+    {Freelance Project \href{http://sohoanghiatranglietsi.dongthap.gov.vn}{(sohoanghiatranglietsi.dongthap.gov.vn)}}
+
+\begin{itemize}
+    \item Set up \textbf{GitHub Actions} CI/CD with a \textbf{self-hosted runner} on a Linux VPS, automated \textbf{Docker Compose} + Nginx SSL deployment, and coordinated with the provincial government IT team to integrate the domain under the official \texttt{.gov.vn} namespace.
+    \item Managed a \textbf{PostgreSQL + PostGIS} spatial database (250+ vertices, 500+ edges, SRID 4326) powering a graph-based pathfinding engine, with \textbf{Flyway} migrations and \textbf{JWT} authentication (RSA 2048-bit key pair).
+    \item Configured automated daily database backups with 30-day retention and bulk data import pipelines from \textbf{Excel/CSV} files to seed cemetery map graph data and 2,500+ martyr records.
+\end{itemize}
+\vspace{3pt}
+
+% PROJECT - B2B PHARMA PLATFORM (K8s + Jenkins)
+\resumeProjectHeading
+    {Pharmaceutical E-Commerce Platform}
+    {FullStack Developer}
+    {Oct 2025 -- Present}
+    {Freelance Project \href{https://banthuocsi.vn}{(banthuocsi.vn)}}
+
+\begin{itemize}
+    \item Deployed and orchestrated workloads on a self-managed \textbf{Kubernetes (k3s)} bare-metal cluster with \textbf{Jenkins} CI/CD (GitHub webhook $\rightarrow$ build $\rightarrow$ DockerHub $\rightarrow$ kubectl deploy) and \textbf{Nginx} reverse proxy with Let's Encrypt SSL.
+    \item Configured \textbf{Prometheus} for system and application metrics scraping and built custom \textbf{Grafana} dashboards integrated with \textbf{Alertmanager} for real-time alerting on API latency degradation, error spikes, and database connection pool saturation.
+    \item Built a \textbf{full-text search engine} with \textbf{Elasticsearch 8.x} featuring a custom Vietnamese analyzer, tokenized search, and autocomplete suggestions across 1,000+ pharmaceutical products --- the primary product discovery mechanism for customers.
+    \item Hardened the API with \textbf{custom rate limiting}, \textbf{JWT} rotation, \textbf{Redis} caching, \textbf{MinIO} object storage, and integrated \textbf{VNPay} payment with dual shipping carriers (\textbf{GHN, ViettelPost}) via status webhook syncing.
+\end{itemize}
+
+% --- LEADERSHIP ---
+\section{{\faUsers} Leadership \& Community Service}
+\begin{itemize}[leftmargin=0.15in, label={}]
+    {\item{
+        \textbf{Founder \& Leader} $|$ \href{https://www.facebook.com/hcmute.rtic/}{HCM UTE Research on Technology and Innovation Club} \hfill \emph{May 2025 -- Present}
+    }}
+    {\item{
+        \textbf{CVE-2026-22706} $|$ \href{https://www.cve.org/CVERecord?id=CVE-2026-22706}{Security Reporter for Strapi Open-source CMS} \hfill \emph{May 13th 2026}
+    }}
+    {\item{
+        \textbf{CVE-2026-47380} $|$ \href{https://www.cve.org/CVERecord?id=CVE-2026-47380}{User Enumeration via Sign-In Timing} \hfill \emph{May 19th 2026}
+    }}
+\end{itemize}
+
+\end{document}

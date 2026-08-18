@@ -1,0 +1,194 @@
+ \documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{multicol}
+\usepackage{titlesec}
+\usepackage{fontawesome5}
+\usepackage{xcolor}
+\usepackage{booktabs}
+
+% Cấu hình lề giấy
+\geometry{top=1.2cm,left=1.4cm,right=1.4cm,bottom=1.2cm}
+
+% ------------------  DEFINITIONS  ------------------
+\definecolor{academicblue}{RGB}{25,65,145}
+\definecolor{darkgray}{RGB}{64,64,64}
+
+% Cấu hình Link
+\hypersetup{
+    colorlinks=true,
+    linkcolor=academicblue,
+    urlcolor=academicblue,
+    citecolor=academicblue
+}
+
+% Cấu hình List (itemize)
+\setlist[itemize]{noitemsep, topsep=0pt, leftmargin=0.2in}
+\renewcommand{\labelitemi}{$\bullet$}
+
+% Cấu hình Tiêu đề Section
+\titleformat{\section}
+  {\color{academicblue}\large\bfseries\scshape}
+  {}{0em}{}[\color{academicblue}\titlerule]
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+
+% Lệnh custom để hiển thị header dự án gọn gàng
+\newcommand{\resumeProjectHeading}[4]{
+    \noindent\textbf{#1} $|$ \emph{#2} \hfill \emph{#3}\\
+    {\textit{#4}} \vspace{-5pt}
+}
+
+% ------------------  DOCUMENT CONTENT  ------------------
+\begin{document}
+
+\raggedbottom
+
+% --- HEADER ---
+\begin{center}
+    {\Huge\textbf{\textsc{Ho Viet Anh}}} \\ \vspace{5pt}
+    \small
+    {\color{academicblue}\faPhone} +84 949 000 030 \hspace{15pt}
+    {\color{academicblue}\faEnvelope} \href{mailto:hovietanh147@gmail.com}{hovietanh147@gmail.com} \\ \vspace{3pt}
+    {\color{academicblue}\faLinkedin} \href{https://www.linkedin.com/in/andyanh174}{linkedin.com/in/andyanh174} \hspace{15pt}
+    {\color{academicblue}\faGithub} \href{https://github.com/AndyAnh174}{github.com/AndyAnh174}
+\end{center}
+
+% --- EDUCATION ---
+\section{{\faGraduationCap} Education}
+\noindent
+\textbf{Ho Chi Minh City University of Technology and Education} \hfill \textit{Sep 2023 -- Present}\\
+\emph{Bachelor of Engineering in Data Engineering} \hfill \textit{GPA: 3.01/4.0}
+
+% --- TECHNICAL SKILLS ---
+\section{{\faCode} Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+    \item{
+     \textbf{Infrastructure \& Networking}{: Docker, Kubernetes (K8s/k3s), Linux (Debian/Ubuntu), Nginx, Traefik, Proxmox VE, MikroTik (RouterOS), VLANs, DNS, PPPoE, Bare-metal Provisioning} \\
+     \textbf{CI/CD \& Automation}{: Jenkins, GitHub Actions (self-hosted), GitLab CI, Blue/Green Deployment, Shell Script} \\
+     \textbf{Monitoring \& Observability}{: Prometheus, Grafana, Loki, ELK Stack (Elasticsearch, Logstash, Kibana, Filebeat), LangSmith} \\
+     \textbf{Security \& Hardening}{: CrowdSec, ClamAV, Let's Encrypt SSL, JWT/OAuth2/Keycloak, Rate Limiting, Restic Backups} \\
+     \textbf{Backend \& Database}{: FastAPI, Django, Java Spring Boot, PostgreSQL, Redis, RabbitMQ, Elasticsearch}
+    }
+\end{itemize}
+
+% --- PROJECTS ---
+\section{{\faLaptopCode} Infrastructure \& DevOps Projects}
+
+% PROJECT - HCMUTE UNIVERSITY PLATFORM (DevOps flagship)
+\resumeProjectHeading
+    {HCMUTE University ERP \& Website Platform}
+    {Infras \& DevOps Engineer}
+    {Dec 2025 -- Present}
+    {Contracted by HCMUTE \href{https://beta.hcmute.edu.vn}{(beta.hcmute.edu.vn)}}
+
+\begin{itemize}
+    \item Advised on server procurement and provisioned the on-premise bare-metal infrastructure, then designed the full stack for a \textbf{Java Spring Boot 3.5} ERP system (departments, faculties, institutes) backed by \textbf{PostgreSQL 17}, \textbf{Redis 7}, and \textbf{RabbitMQ}, containerizing 14 services with \textbf{Docker} across a 3-tier isolated network (edge $\rightarrow$ app $\rightarrow$ data), with \textbf{Keycloak} SSO/OAuth2 and \textbf{Portainer} managing both Docker and K8s workloads.
+    \item Built a \textbf{Jenkins} CI/CD pipeline with \textbf{Blue/Green zero-downtime deployment} — dual slots, 90s health checks, Nginx hot-swap, auto-rollback — plus JVM tuning (G1GC, ZGC) and \textbf{Liquibase} database migrations for the Spring Boot API.
+    \item Configured \textbf{Prometheus + Grafana + Loki} for metrics/logs, \textbf{ELK Stack} for centralized logging, \textbf{Traefik} with Let's Encrypt SSL, \textbf{ClamAV} file scanning, \textbf{CrowdSec} intrusion prevention (custom rate limiting, bot protection, vulnerability scanner blocking), and \textbf{Restic} daily incremental backups with weekly/monthly retention.
+    \item Orchestrated the full stack on \textbf{Kubernetes (K8s)} for container orchestration and auto-scaling, managing deployments, services, ConfigMaps, and persistent volumes with Jenkins-triggered rolling updates to the cluster.
+    \item Deployed and monitored a self-hosted \textbf{local LLM} (Ollama) on the bare-metal cluster, managing GPU resource allocation, model versioning, and integrating \textbf{LangSmith} for tracing and observability of LLM inference pipelines.
+\end{itemize}
+
+% PROJECT - B2B PHARMA PLATFORM (K8s + Jenkins)
+\resumeProjectHeading
+    {Pharmaceutical E-Commerce Platform}
+    {Backend \& DevOps Engineer}
+    {October 2025 -- Present}
+    {Freelance Project \href{https://banthuocsi.vn}{(banthuocsi.vn)}}
+
+\begin{itemize}
+    \item Deployed on a self-managed \textbf{Kubernetes (k3s)} bare-metal cluster with \textbf{Jenkins} CI/CD (GitHub webhook $\rightarrow$ build $\rightarrow$ DockerHub $\rightarrow$ kubectl deploy), \textbf{Nginx} + Let's Encrypt SSL reverse proxy, and \textbf{Prometheus + Grafana} dashboards monitoring API latency, error budgets, and database connection pools.
+    \item Built a \textbf{full-text search engine} with \textbf{Elasticsearch 8.x} featuring a custom Vietnamese analyzer, tokenized search, and autocomplete suggestions across 1,000+ pharmaceutical products — the primary product discovery mechanism for pharmacy customers.
+    \item Hardened the API with \textbf{custom rate limiting} (login: 5/min, register: 3/min, checkout: 10/min), \textbf{JWT} access/refresh token rotation with safe-fallback on expired tokens, \textbf{Redis} caching for hot catalog endpoints, and \textbf{MinIO} for S3-compatible object storage.
+    \item Integrated \textbf{VNPay} payment gateway and dual shipping carriers (\textbf{GHN, ViettelPost}) with order status webhook syncing, orchestrating the full payment $\rightarrow$ fulfillment lifecycle for nationwide B2B pharmacy orders.
+\end{itemize}
+\vspace{\baselineskip}
+\vspace{\baselineskip}
+% PROJECT - DONG THAP (self-hosted CI/CD + gov domain)
+\resumeProjectHeading
+    {Dong Thap Martyrs' Cemetery - Navigation Platform}
+    {DevOps Engineer}
+    {Jul 2024 -- Mar 2025}
+    {Freelance Project \href{http://sohoanghiatranglietsi.dongthap.gov.vn}{(sohoanghiatranglietsi.dongthap.gov.vn)}}
+
+\begin{itemize}
+    \item Set up \textbf{GitHub Actions} CI/CD with a \textbf{self-hosted runner} on a Linux VPS, automated \textbf{Docker Compose} + Nginx SSL deployment, and coordinated with the provincial government IT team to integrate the domain under the official \texttt{.gov.vn} namespace.
+    \item Managed a \textbf{PostgreSQL + PostGIS} spatial database (250+ vertices, 500+ edges, SRID 4326) powering a graph-based pathfinding engine, with \textbf{Flyway} migrations and \textbf{JWT} authentication (RSA 2048-bit key pair).
+    \item Configured automated daily database backups with 30-day retention and bulk data import pipelines from \textbf{Excel/CSV} files to seed cemetery map graph data and 2,500+ martyr records.
+\end{itemize}
+
+% PROJECT - VIBE-HNINDEX (GitHub Actions + npm + Vercel)
+\resumeProjectHeading
+    {vibe-hnindex — Codebase Knowledge MCP Server}
+    {Creator \& DevOps Engineer}
+    {Apr 2026 -- Present}
+    {Open-source Project \href{https://hnindex.cloud}{(hnindex.cloud)}}
+
+\begin{itemize}
+    \item Published as an \textbf{npm package} with \textbf{GitHub Actions} CI/CD (matrix build on Node 20/22/24 + auto-publish to npm on tag), distributed via the Claude Code marketplace, and documented on a \textbf{Next.js 16} site deployed on Vercel.
+    \item Built an \textbf{MCP (Model Context Protocol)} server exposing 22 tools for AI-assisted development, implementing \textbf{hybrid search} that fuses keyword (\textbf{SQLite FTS5} + BM25 scoring) and semantic (\textbf{Qdrant} vector DB + \textbf{Ollama} embeddings) results via Reciprocal Rank Fusion — supporting 40+ programming languages.
+    \item Implemented \textbf{parallel indexing} with Node.js worker\_threads (~3-4× speedup), incremental re-indexing via SHA-1 change detection + file watcher, and streaming search with real-time progress across 4 execution phases.
+\end{itemize}
+
+% PROJECT - RAG CHATBOT (DevOps focus)
+\resumeProjectHeading
+    {Retrieval-Augmented Generation for Educational Domain}
+    {DevOps Engineer}
+    {Feb 2025 -- Present}
+    {Contracted by HCMUTE \href{https://chatbot.hcmute.edu.vn}{(chatbot.hcmute.edu.vn)}}
+
+\begin{itemize}
+    \item Architected and containerized the application using \textbf{Docker}, ensuring consistent environments across development, testing, and production.
+    \item Built automated CI/CD pipelines on \textbf{GitLab}, streamlining the workflow from code commit to deployment, reducing manual deployment time.
+    \item Configured \textbf{Nginx} as a reverse proxy with SSL termination, implementing strict routing rules to integrate securely with university servers (\texttt{.edu.vn}).
+    \item Hardened system security by implementing \textbf{Rate Limiting} and \textbf{DoS protection} strategies to safeguard the API against high traffic and abuse.
+    \item Implemented LLMOps practices by integrating \textbf{LangSmith} for full-stack observability, enabling real-time tracing of RAG pipelines and debugging production latency.
+\end{itemize}
+
+% PROJECT - SELF-HOSTED CLOUD INFRASTRUCTURE
+\resumeProjectHeading
+    {Self-Hosted Cloud Infrastructure}
+    {System Administrator}
+    {October 2024 -- Present}
+    {Management Portal \href{https://server.andyanh.id.vn}{(server.andyanh.id.vn)}}
+
+\begin{itemize}
+    \item Provisioned and operated a self-funded bare-metal server infrastructure using \textbf{Proxmox VE}, orchestrating high-availability VMs/LXCs for both internal R\&D and commercial production environments.
+    \item Architected and managed the core network topologies by deploying a \textbf{MikroTik hEX (E50UG)} hardware gateway to handle Edge routing, PPPoE termination, Static IP mapping, and firewall rules.
+    \item Implemented network segmentation and \textbf{VLANs} through the MikroTik router to guarantee strict isolation and security between multi-tenant client hosting and internal staging sandboxes.
+
+\end{itemize}
+
+% PROJECT - DIN KY BINH DUONG (GitLab CI)
+\resumeProjectHeading
+    {Din Ky Binh Duong - Restaurant \& Hotel Platform}
+    {DevOps Engineer}
+    {Apr 2025 -- Nov 2025}
+    {Freelance Project \href{https://dinkybinhduong.vn}{(dinkybinhduong.vn)}}
+
+\begin{itemize}
+    \item Set up \textbf{GitLab CI/CD} pipeline with automated Docker Compose + Nginx reverse proxy deployment on a Linux VPS, and configured \textbf{Jinja2 HTML email notifications} for booking confirmations, cancellations, and party requests.
+    \item Managed a \textbf{PostgreSQL 15} database with \textbf{Alembic} migrations across a 20-table normalized schema spanning 4 business domains (restaurant, hotel, events, blog) and a module-based RBAC system covering 14 modules.
+    \item Monitored and maintained the full application stack across 3 restaurant branches, handling deployment rollouts, database backups, and audit log management.
+\end{itemize}
+
+% --- LEADERSHIP ---
+\section{{\faUsers} Leadership \& Community Service}
+\begin{itemize}[leftmargin=0.15in, label={}]
+    {\item{
+        \textbf{Founder \& Leader} $|$ \href{https://www.facebook.com/hcmute.rtic/}{HCM UTE Research on Technology and Innovation Club} \hfill \emph{May 2025 -- Present}
+    }}
+    {\item{
+        \textbf{CVE-2026-22706} $|$ \href{https://www.cve.org/CVERecord?id=CVE-2026-22706}{Security Reporter for Strapi Open-source CMS} \hfill \emph{May 13th 2026}
+    }}
+    {\item{
+        \textbf{CVE-2026-47380} $|$ \href{https://www.cve.org/CVERecord?id=CVE-2026-47380}{User Enumeration via Sign-In Timing} \hfill \emph{May 19th 2026}
+    }}
+\end{itemize}
+
+\end{document}
