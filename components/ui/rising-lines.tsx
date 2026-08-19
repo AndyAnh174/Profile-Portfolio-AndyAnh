@@ -41,21 +41,20 @@ export const RisingLines = ({
   horizonColor = "#064E3B",
   haloColor = "#06B6D4",
   riseSpeed = 0.15,
-  riseScale = 12.0,
-  riseIntensity = 1.1,
+  riseScale = 10.0,
+  riseIntensity = 1.0,
   flowSpeed = 0.25,
-  flowDensity = 3.5,
-  flowIntensity = 0.7,
-  horizonIntensity = 0.8,
-  haloIntensity = 6.0,
+  flowDensity = 3.0,
+  flowIntensity = 0.6,
+  horizonIntensity = 0.7,
+  haloIntensity = 5.0,
   horizonHeight = -0.7,
   circleScale = 0.2,
-  scale = 3.2,
-  brightness = 0.85,
+  scale = 3.0,
+  brightness = 0.8,
 }: RisingLinesProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
-  const materialRef = useRef<THREE.ShaderMaterial | null>(null);
+  const isVisibleRef = useRef<boolean>(true);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -65,15 +64,14 @@ export const RisingLines = ({
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: false,
       alpha: true,
-      powerPreference: "high-performance",
+      powerPreference: "low-power",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(1);
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
-    rendererRef.current = renderer;
     container.appendChild(renderer.domElement);
 
     const vertexShader = `
@@ -105,13 +103,8 @@ export const RisingLines = ({
 
       varying vec2 vUv;
 
-      float normalizeRange(float minVal, float maxVal, float value) {
-        return clamp((value - minVal) / (maxVal - minVal), 0.0, 1.0);
-      }
-
       float mapRange(float inMin, float inMax, float outMin, float outMax, float value) {
-        float normalized = normalizeRange(inMin, inMax, value);
-        return mix(outMin, outMax, normalized);
+        return mix(outMin, outMax, clamp((value - inMin) / (inMax - inMin), 0.0, 1.0));
       }
 
       float hash2D(vec2 coord) {
@@ -126,68 +119,35 @@ export const RisingLines = ({
         return vec2(h1, h2);
       }
 
-      vec2 computeParticleOffset(vec2 cellIndex, float timeScale) {
-        vec2 randVec = hash2D_vec2(cellIndex);
-        vec2 animated = randVec * uTime * timeScale;
-        return sin(animated) * 0.4;
-      }
-
       float generateAscendingGlow(vec2 coordinates, float gridDensity) {
         vec2 scaledCoords = coordinates * gridDensity;
         vec2 cellIndex = floor(scaledCoords);
-        vec2 localPos = fract(scaledCoords);
-        localPos -= 0.5;
+        vec2 localPos = fract(scaledCoords) - 0.5;
 
-        vec2 particlePos = computeParticleOffset(cellIndex, 0.7);
-        vec2 deltaPos = (particlePos - localPos) * 70.0;
+        vec2 randVec = hash2D_vec2(cellIndex);
+        vec2 particlePos = sin(randVec * uTime * 0.7) * 0.4;
+        vec2 deltaPos = (particlePos - localPos) * 60.0;
 
         float distSq = dot(deltaPos, deltaPos);
-        float intensity = 1.0 / distSq;
-
-        float phase = particlePos.x * 10.0;
-        float oscillation = sin(uTime * 10.0 + phase) * 0.5 + 0.9;
-
-        return intensity * oscillation;
+        return 1.0 / distSq;
       }
 
       float computeLaserStreaks(vec2 coords, vec2 pixelPos) {
         vec2 workCoords = coords;
-        workCoords.x = (workCoords.x - 0.5) * 2.0;
-        workCoords.x = abs(workCoords.x);
-        workCoords.x *= uFlowDensity;
-
-        workCoords.y = 1.0 - workCoords.y;
-        workCoords.y += workCoords.x;
+        workCoords.x = abs((workCoords.x - 0.5) * 2.0) * uFlowDensity;
+        workCoords.y = 1.0 - workCoords.y + workCoords.x;
 
         float seed = fract(tan(pixelPos.x) * 7.0);
-        float animOffset = uResolution.y * (uTime + 60.0) * uFlowSpeed;
+        float animOffset = uResolution.y * (uTime + 40.0) * uFlowSpeed;
         float denominator = mod(seed * animOffset, uResolution.x) - pixelPos.y;
 
-        float streakValue = seed * 10.0 * workCoords.y / max(abs(denominator), 0.01) * workCoords.y;
-        return streakValue;
-      }
-
-      float computeRadialGlow(vec2 position, vec2 center, vec2 scale, float power, float strength) {
-        vec2 offset = position * scale - center;
-        float distSq = dot(offset, offset);
-        return strength / pow(distSq, power);
-      }
-
-      float computeHorizonLaser(vec2 position, float horizonY, float intensity) {
-        float curveAmount = 0.08;
-        float curvedY = horizonY + curveAmount * position.x * position.x;
-        float dist = abs(position.y - curvedY) * 50.0;
-        float distSq = dist * dist + 0.1;
-        float core = intensity / distSq;
-        float horizExtent = 1.0 - smoothstep(1.0, 2.5, abs(position.x));
-        return core * horizExtent;
+        return seed * 8.0 * workCoords.y / max(abs(denominator), 0.01) * workCoords.y;
       }
 
       void main() {
         vec2 screenUV = vUv;
         vec2 centeredUV = (screenUV - 0.5) * 2.0;
-
-        float aspectRatio = uResolution.x / uResolution.y;
+        float aspectRatio = uResolution.x / max(uResolution.y, 1.0);
         centeredUV.x *= aspectRatio;
 
         vec2 transformedUV = centeredUV / uScale;
@@ -196,8 +156,7 @@ export const RisingLines = ({
         float upperFade = clamp(mapRange(0.0, 0.3, 0.0, 0.5, transformedUV.y + 0.10), 0.0, 1.0);
 
         vec2 vignetteCoords = (screenUV - 0.5) * 2.0;
-        float vignetteRadius = length(vignetteCoords);
-        float vignetteMask = smoothstep(-0.6 + uCircleScale, 0.2 + uCircleScale, 1.0 - vignetteRadius);
+        float vignetteMask = smoothstep(-0.6 + uCircleScale, 0.2 + uCircleScale, 1.0 - length(vignetteCoords));
 
         vec2 particleCoords = vec2(transformedUV.x, transformedUV.y - uTime * uRiseSpeed);
         float ascendingEffect = generateAscendingGlow(particleCoords, uRiseScale);
@@ -210,37 +169,10 @@ export const RisingLines = ({
         float laserLayer = clamp(laserStreaks * uFlowIntensity, 0.0, 1.0);
         float combinedEffect = (particleLayer + laserLayer) * upperFade;
 
-        vec3 horizonGlow = uHorizonColor;
-        float horizonIntensity = computeRadialGlow(
-          transformedUV,
-          vec2(0.0, -5.0),
-          vec2(1.0, 50.0),
-          0.5,
-          uHorizonIntensity
-        );
-        horizonGlow *= horizonIntensity;
+        vec3 effectColor = uColor * combinedEffect * uHaloColor;
+        vec3 composedColor = effectColor * vignetteMask * uBrightness;
 
-        vec3 haloGlow = uHaloColor;
-        float haloGlowIntensity = computeRadialGlow(
-          transformedUV,
-          vec2(0.0, -1.0),
-          vec2(1.0, 10.0),
-          1.2,
-          uHaloIntensity * 2.0
-        );
-        haloGlow *= haloGlowIntensity;
-
-        float laserLineIntensity = computeHorizonLaser(
-          transformedUV,
-          -0.92,
-          uHaloIntensity * 0.8
-        );
-        vec3 laserLine = uHaloColor * clamp(laserLineIntensity, 0.0, 1.0);
-
-        vec3 effectColor = uColor * combinedEffect * haloGlow;
-        vec3 composedColor = (effectColor + horizonGlow + laserLine) * vignetteMask * uBrightness;
-
-        float alpha = clamp(max(max(composedColor.r, composedColor.g), composedColor.b), 0.0, 0.75);
+        float alpha = clamp(max(max(composedColor.r, composedColor.g), composedColor.b), 0.0, 0.65);
         vec3 normalizedColor = composedColor / max(alpha, 0.001);
 
         gl_FragColor = vec4(normalizedColor, alpha);
@@ -272,7 +204,6 @@ export const RisingLines = ({
       transparent: true,
       depthTest: false,
     });
-    materialRef.current = material;
 
     const geometry = new THREE.PlaneGeometry(2, 2);
     const mesh = new THREE.Mesh(geometry, material);
@@ -282,33 +213,48 @@ export const RisingLines = ({
       if (!container || !renderer || !material) return;
       const rect = container.getBoundingClientRect();
       const width = rect.width || window.innerWidth;
-      const height = rect.height || 600;
+      const height = rect.height || 500;
 
       renderer.setSize(width, height);
       material.uniforms.uResolution.value.set(width, height);
     };
 
     handleResize();
-    const resizeObserver = new ResizeObserver(handleResize);
-    resizeObserver.observe(container);
 
-    let animationId: number;
+    let animationId: number | null = null;
     const clock = new THREE.Clock();
+    let lastRenderTime = 0;
+    const targetFps = 30;
+    const frameInterval = 1000 / targetFps;
 
-    const animate = () => {
-      if (materialRef.current) {
-        materialRef.current.uniforms.uTime.value = clock.getElapsedTime();
-      }
-
-      renderer.render(scene, camera);
+    const animate = (currentTime: number) => {
       animationId = requestAnimationFrame(animate);
+
+      if (!isVisibleRef.current) return;
+      if (currentTime - lastRenderTime < frameInterval) return;
+      lastRenderTime = currentTime;
+
+      material.uniforms.uTime.value = clock.getElapsedTime();
+      renderer.render(scene, camera);
     };
 
-    animate();
+    animationId = requestAnimationFrame(animate);
+
+    // Pause rendering entirely when outside viewport
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(container);
+
+    window.addEventListener("resize", handleResize);
 
     return () => {
-      cancelAnimationFrame(animationId);
-      resizeObserver.disconnect();
+      observer.disconnect();
+      window.removeEventListener("resize", handleResize);
+      if (animationId) cancelAnimationFrame(animationId);
       renderer.dispose();
       geometry.dispose();
       material.dispose();
@@ -316,26 +262,6 @@ export const RisingLines = ({
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
-
-  useEffect(() => {
-    if (!materialRef.current) return;
-    const uniforms = materialRef.current.uniforms;
-    uniforms.uColor.value = hexToRgb(color);
-    uniforms.uHorizonColor.value = hexToRgb(horizonColor);
-    uniforms.uHaloColor.value = hexToRgb(haloColor);
-    uniforms.uRiseSpeed.value = riseSpeed;
-    uniforms.uRiseScale.value = riseScale;
-    uniforms.uRiseIntensity.value = riseIntensity;
-    uniforms.uFlowSpeed.value = flowSpeed;
-    uniforms.uFlowDensity.value = flowDensity;
-    uniforms.uFlowIntensity.value = flowIntensity;
-    uniforms.uHorizonIntensity.value = horizonIntensity;
-    uniforms.uHaloIntensity.value = haloIntensity;
-    uniforms.uHorizonHeight.value = horizonHeight;
-    uniforms.uCircleScale.value = circleScale;
-    uniforms.uScale.value = scale;
-    uniforms.uBrightness.value = brightness;
   }, [
     color,
     horizonColor,
@@ -357,7 +283,7 @@ export const RisingLines = ({
   return (
     <div
       ref={containerRef}
-      className={cn("absolute inset-0 overflow-hidden pointer-events-none", className)}
+      className={cn("absolute inset-0 overflow-hidden pointer-events-none transform-gpu", className)}
     />
   );
 };

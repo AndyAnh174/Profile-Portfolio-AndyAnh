@@ -21,7 +21,7 @@ export interface PerspectiveGridProps {
 export const PerspectiveGrid: React.FC<PerspectiveGridProps> = ({
   width = "100%",
   height = "100%",
-  speed = 0.5,
+  speed = 0.4,
   color = "#10B981",
   gridScale = 1.0,
   lineThickness = 1.5,
@@ -32,9 +32,7 @@ export const PerspectiveGrid: React.FC<PerspectiveGridProps> = ({
   bottomFade = "#030712",
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
-  const materialRef = useRef<THREE.ShaderMaterial | null>(null);
-  const rafRef = useRef<number | null>(null);
+  const isVisibleRef = useRef<boolean>(true);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -42,7 +40,7 @@ export const PerspectiveGrid: React.FC<PerspectiveGridProps> = ({
     const container = containerRef.current;
     const rect = container.getBoundingClientRect();
     const widthPx = rect.width || window.innerWidth;
-    const heightPx = rect.height || 500;
+    const heightPx = rect.height || 400;
 
     const hexToRgb = (hex: string) => {
       const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -57,19 +55,19 @@ export const PerspectiveGrid: React.FC<PerspectiveGridProps> = ({
 
     const rgb = hexToRgb(color);
 
+    // Optimized WebGL Renderer with pixelRatio capped at 1 for max performance
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: false,
       alpha: true,
-      powerPreference: "high-performance",
+      powerPreference: "low-power",
     });
     renderer.setClearColor(0x000000, 0);
     renderer.setSize(widthPx, heightPx);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(1);
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
     container.appendChild(renderer.domElement);
-    rendererRef.current = renderer;
 
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
@@ -94,30 +92,22 @@ export const PerspectiveGrid: React.FC<PerspectiveGridProps> = ({
       varying vec2 vUv;
 
       void main() {
-        // vUv.y from 0.0 (bottom) to 1.0 (top horizon)
         float y = vUv.y;
-        
-        // Perspective depth calculation
         float depth = 1.0 / max(1.0 - y * 0.96, 0.01);
         
-        // Curved space distortion
         float x = (vUv.x - 0.5) * 2.0;
         x += sign(x) * pow(abs(x), 2.0) * uCurve * (1.0 - y);
         
         vec2 gridPos = vec2(x * depth * 0.7, depth + uTime * uSpeed * 2.0) * uGridScale;
         
-        // Grid line calculation
         vec2 grid = abs(fract(gridPos - 0.5) - 0.5) / fwidth(gridPos);
         float line = min(grid.x, grid.y);
         float gridIntensity = 1.0 - min(line / (uLineThickness * 1.5), 1.0);
         
-        // Horizon fade & bottom fade
         float horizonFade = smoothstep(0.98, 0.2, y);
         float bottomFade = smoothstep(0.0, 0.15, y);
         
         float finalAlpha = gridIntensity * horizonFade * bottomFade * uOpacity;
-        
-        // Secondary subtle glow
         vec3 glowColor = uColor + vec3(0.0, 0.2, 0.3) * (1.0 - y);
         
         gl_FragColor = vec4(glowColor, finalAlpha);
@@ -140,25 +130,47 @@ export const PerspectiveGrid: React.FC<PerspectiveGridProps> = ({
       transparent: true,
       depthTest: false,
     });
-    materialRef.current = material;
 
     const geometry = new THREE.PlaneGeometry(2, 2);
     const mesh = new THREE.Mesh(geometry, material);
     scene.add(mesh);
 
     const clock = new THREE.Clock();
-    const animate = () => {
+    let rafId: number | null = null;
+    let lastRenderTime = 0;
+    const targetFps = 36;
+    const frameInterval = 1000 / targetFps;
+
+    const animate = (currentTime: number) => {
+      rafId = requestAnimationFrame(animate);
+
+      // Only render if element is intersecting viewport
+      if (!isVisibleRef.current) return;
+
+      // Throttle render rate to 36 FPS to eliminate GPU spikes
+      if (currentTime - lastRenderTime < frameInterval) return;
+      lastRenderTime = currentTime;
+
       material.uniforms.uTime.value = clock.getElapsedTime();
       renderer.render(scene, camera);
-      rafRef.current = requestAnimationFrame(animate);
     };
-    animate();
+
+    rafId = requestAnimationFrame(animate);
+
+    // Pause rendering entirely when outside viewport
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(container);
 
     const handleResize = () => {
       if (!container) return;
       const r = container.getBoundingClientRect();
       const w = r.width || window.innerWidth;
-      const h = r.height || 500;
+      const h = r.height || 400;
       if (w > 0 && h > 0) {
         renderer.setSize(w, h);
         material.uniforms.uResolution.value.set(w, h);
@@ -168,8 +180,9 @@ export const PerspectiveGrid: React.FC<PerspectiveGridProps> = ({
     window.addEventListener("resize", handleResize);
 
     return () => {
+      observer.disconnect();
       window.removeEventListener("resize", handleResize);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (rafId) cancelAnimationFrame(rafId);
       scene.remove(mesh);
       geometry.dispose();
       material.dispose();
@@ -183,7 +196,7 @@ export const PerspectiveGrid: React.FC<PerspectiveGridProps> = ({
   return (
     <div
       ref={containerRef}
-      className={cn("relative w-full h-full overflow-hidden pointer-events-none", className)}
+      className={cn("relative w-full h-full overflow-hidden pointer-events-none transform-gpu", className)}
       style={{
         width: typeof width === "number" ? `${width}px` : width,
         height: typeof height === "number" ? `${height}px` : height,

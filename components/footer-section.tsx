@@ -16,7 +16,6 @@ import {
   FaHeart,
   FaLinkedin,
 } from "react-icons/fa6";
-import { PerspectiveGrid } from "@/components/ui/perspective-grid";
 
 export function FooterSection() {
   const { t } = useLanguage();
@@ -61,20 +60,9 @@ export function FooterSection() {
 
   return (
     <footer id="contact" className="relative pt-24 pb-12 px-4 sm:px-8 border-t border-white/[0.08] bg-black/95 backdrop-blur-2xl overflow-hidden">
-      {/* 3D Horizon Grid at Footer */}
-      <div className="absolute inset-x-0 bottom-0 h-[280px] pointer-events-none opacity-40 z-0">
-        <PerspectiveGrid
-          width="100%"
-          height={280}
-          speed={0.3}
-          color="#06B6D4"
-          gridScale={1.1}
-          lineThickness={1.4}
-          perspective={50}
-          opacity={0.65}
-          bottomFade="#000000"
-          className="w-full h-full"
-        />
+      {/* 3D Horizon Grid at Footer - 0ms Zero-Cost Hardware Accelerated CSS */}
+      <div className="absolute inset-x-0 bottom-0 h-[260px] pointer-events-none opacity-35 z-0 overflow-hidden [perspective:500px]">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(6,182,212,0.2)_1px,transparent_1px),linear-gradient(to_bottom,rgba(6,182,212,0.2)_1px,transparent_1px)] bg-[size:3rem_3rem] [transform:rotateX(65deg)] origin-bottom [mask-image:linear-gradient(to_top,#000_25%,transparent_95%)]" />
       </div>
 
       <div className="max-w-7xl mx-auto relative z-10">
