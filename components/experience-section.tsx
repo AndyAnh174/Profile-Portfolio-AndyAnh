@@ -14,7 +14,9 @@ import {
 } from "react-icons/fa6";
 
 export function ExperienceSection() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const experiences = PROFILE_DATA.getWorkExperiences(locale);
+
   return (
     <section id="experience" className="relative py-24 px-4 sm:px-8 max-w-7xl mx-auto">
       {/* Section Header */}
@@ -39,27 +41,31 @@ export function ExperienceSection() {
           </div>
           <div>
             <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 font-semibold mb-0.5">
-              <span>ACADEMIC BACKGROUND</span>
+              <span>{locale === "vi" ? "HỌC VẤN & BẰNG CẤP CHÍNH QUY" : "ACADEMIC BACKGROUND"}</span>
               <span className="text-zinc-600">•</span>
-              <span className="text-zinc-400">Sep 2023 – Present</span>
+              <span className="text-zinc-400">{locale === "vi" ? "Tháng 09/2023 – Hiện tại" : "Sep 2023 – Present"}</span>
             </div>
             <h3 className="text-lg sm:text-xl font-bold text-white">
-              Ho Chi Minh City University of Technology and Education (HCMUTE)
+              {locale === "vi"
+                ? "Trường Đại học Sư phạm Kỹ thuật TP.HCM (HCMUTE)"
+                : "Ho Chi Minh City University of Technology and Education (HCMUTE)"}
             </h3>
             <p className="text-xs sm:text-sm font-mono text-zinc-300 mt-0.5">
-              Bachelor of Engineering in Data Engineering <span className="text-zinc-500">•</span> GPA: <span className="text-emerald-400 font-bold">3.01 / 4.0</span>
+              {locale === "vi" ? "Kỹ sư Kỹ thuật Dữ liệu (Data Engineering)" : "Bachelor of Engineering in Data Engineering"}{" "}
+              <span className="text-zinc-500">•</span> GPA:{" "}
+              <span className="text-emerald-400 font-bold">3.01 / 4.0</span>
             </p>
           </div>
         </div>
 
         <div className="text-xs font-mono px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 shrink-0 font-bold">
-          In Progress
+          {locale === "vi" ? "Đang theo học" : "In Progress"}
         </div>
       </div>
 
       {/* Experience Cards Stack */}
       <div className="max-w-5xl mx-auto space-y-8">
-        {PROFILE_DATA.workExperiences.map((exp: WorkExperienceItem, idx: number) => (
+        {experiences.map((exp: WorkExperienceItem, idx: number) => (
           <div
             key={idx}
             className="rounded-3xl border border-white/[0.08] bg-linear-to-b from-slate-900/80 via-slate-950/90 to-black/95 backdrop-blur-2xl p-7 sm:p-8 hover:border-emerald-500/40 transition-all duration-300 shadow-xl"
@@ -94,7 +100,11 @@ export function ExperienceSection() {
               <div className="mb-6 p-4 rounded-2xl bg-black/60 border border-white/[0.06]">
                 <div className="text-xs font-mono text-zinc-400 mb-2.5 flex items-center gap-2">
                   <FaGlobe className="h-3.5 w-3.5 text-emerald-400" />
-                  <span className="font-semibold text-zinc-300">Production University Web Services Operated:</span>
+                  <span className="font-semibold text-zinc-300">
+                    {locale === "vi"
+                      ? "Các dịch vụ web đại học chính thức đang vận hành:"
+                      : "Production University Web Services Operated:"}
+                  </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {exp.domains.map((dom, dIdx) => (

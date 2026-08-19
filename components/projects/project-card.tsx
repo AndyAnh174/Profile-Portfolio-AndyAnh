@@ -64,7 +64,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           {/* Key Engineering Highlights Checklist */}
           <div className="space-y-2 mb-6 p-4 rounded-2xl bg-black/60 border border-white/[0.06]">
             <div className="text-[11px] font-mono font-bold text-zinc-400 uppercase tracking-wider mb-2">
-              Key Engineering Highlights:
+              {t.projects.viewLive ? (t.projects.viewLive === "Xem Trực Tiếp" ? "Đặc điểm Kỹ thuật Nổi bật:" : "Key Engineering Highlights:") : "Key Engineering Highlights:"}
             </div>
             {project.highlights.map((bullet, bIdx) => (
               <div

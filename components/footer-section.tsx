@@ -16,6 +16,7 @@ import {
   FaHeart,
   FaLinkedin,
 } from "react-icons/fa6";
+import { PerspectiveGrid } from "@/components/ui/perspective-grid";
 
 export function FooterSection() {
   const { t } = useLanguage();
@@ -59,8 +60,24 @@ export function FooterSection() {
   };
 
   return (
-    <footer id="contact" className="relative pt-24 pb-12 px-4 sm:px-8 border-t border-white/[0.08] bg-black/90 backdrop-blur-2xl">
-      <div className="max-w-7xl mx-auto">
+    <footer id="contact" className="relative pt-24 pb-12 px-4 sm:px-8 border-t border-white/[0.08] bg-black/95 backdrop-blur-2xl overflow-hidden">
+      {/* 3D Horizon Grid at Footer */}
+      <div className="absolute inset-x-0 bottom-0 h-[280px] pointer-events-none opacity-40 z-0">
+        <PerspectiveGrid
+          width="100%"
+          height={280}
+          speed={0.3}
+          color="#06B6D4"
+          gridScale={1.1}
+          lineThickness={1.4}
+          perspective={50}
+          opacity={0.65}
+          bottomFade="#000000"
+          className="w-full h-full"
+        />
+      </div>
+
+      <div className="max-w-7xl mx-auto relative z-10">
         {/* Incident Dispatch & Contact Bridge CTA */}
         <div className="rounded-3xl border border-emerald-500/20 bg-linear-to-b from-emerald-950/20 via-black to-black p-8 sm:p-12 mb-16 shadow-2xl relative overflow-hidden">
           <div className="absolute right-0 top-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />

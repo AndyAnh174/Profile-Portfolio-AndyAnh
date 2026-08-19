@@ -8,196 +8,111 @@ export interface SilkWavesProps {
   speed?: number;
   scale?: number;
   distortion?: number;
-  curve?: number;
-  contrast?: number;
-  colors?: string[];
-  rotation?: number;
-  offsetX?: number;
-  offsetY?: number;
-  brightness?: number;
   opacity?: number;
-  complexity?: number;
-  frequency?: number;
   className?: string;
   style?: React.CSSProperties;
 }
 
-const vertexShader = `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const fragmentShader = `
-  uniform float uTime;
-  uniform vec2 uResolution;
-  uniform float uSpeed;
-  uniform float uScale;
-  uniform float uDistortion;
-  uniform float uCurve;
-  uniform float uContrast;
-  uniform float uRotation;
-  uniform float uOffsetX;
-  uniform float uOffsetY;
-  uniform float uBrightness;
-  uniform float uOpacity;
-  uniform float uComplexity;
-  uniform float uFrequency;
-  uniform vec3 uC1;
-  uniform vec3 uC2;
-  uniform vec3 uC3;
-  uniform vec3 uC4;
-  uniform vec3 uC5;
-  uniform vec3 uC6;
-  uniform vec3 uC7;
-  uniform vec3 uC8;
-
-  varying vec2 vUv;
-
-  vec2 rotate2D(vec2 p, float angle) {
-    float s = sin(angle);
-    float c = cos(angle);
-    return vec2(p.x * c - p.y * s, p.x * s + p.y * c);
-  }
-
-  void main() {
-    vec2 pos = vUv * uScale;
-    float aspect = uResolution.x / uResolution.y;
-    pos.x *= aspect;
-
-    pos.x += uOffsetX;
-    pos.y += uOffsetY;
-
-    vec2 center = vec2(aspect * 0.5 * uScale, 0.5 * uScale);
-    pos = rotate2D(pos - center, uRotation) + center;
-
-    float iterations = 10.0 + uComplexity * 10.0;
-
-    for (float i = 1.0; i < 20.0; i++) {
-        if (i > iterations) break;
-        float timeOffset = uTime * uSpeed * 0.1 * i;
-        float amp = 0.8 * uDistortion;
-        float shift = 0.3 * uCurve;
-
-        pos.x += amp / i * sin(i * pos.y + timeOffset + shift * i) + 1.6;
-        pos.y += (amp * 2.0) / i * sin(pos.x + timeOffset + shift * i + 1.6) - 0.8;
-    }
-
-    float wave = cos((pos.x + pos.y) * uFrequency) * 0.5 + 0.5;
-
-    vec3 finalColor = vec3(0.0);
-
-    if (wave < 0.15) {
-        finalColor = mix(uC1, uC2, wave * 6.667);
-    } else if (wave < 0.35) {
-        finalColor = mix(uC2, uC3, (wave - 0.15) * 5.0);
-    } else if (wave < 0.55) {
-        finalColor = mix(uC3, uC4, (wave - 0.35) * 5.0);
-    } else if (wave < 0.7) {
-        finalColor = mix(uC4, uC5, (wave - 0.55) * 6.667);
-    } else if (wave < 0.82) {
-        finalColor = mix(uC5, uC6, (wave - 0.7) * 8.333);
-    } else if (wave < 0.92) {
-        finalColor = mix(uC6, uC7, (wave - 0.82) * 10.0);
-    } else {
-        finalColor = mix(uC7, uC8, (wave - 0.92) * 12.5);
-    }
-
-    finalColor *= uBrightness;
-
-    float alpha = smoothstep(0.01, 1.0, pow(wave, 2.5 * uContrast)) * uOpacity;
-    gl_FragColor = vec4(finalColor, alpha);
-  }
-`;
-
 export const SilkWaves: React.FC<SilkWavesProps> = ({
-  speed = 0.8,
-  scale = 2.5,
-  distortion = 0.8,
-  curve = 0.9,
-  contrast = 1.2,
-  colors = [
-    "#060913",
-    "#0b1329",
-    "#082f49",
-    "#064e3b",
-    "#047857",
-    "#059669",
-    "#0284c7",
-    "#0369a1",
-  ],
-  rotation = 25,
-  offsetX = 0,
-  offsetY = 0,
-  brightness = 0.7,
-  opacity = 0.45,
-  complexity = 0.8,
-  frequency = 0.8,
+  speed = 0.6,
+  scale = 2.0,
+  distortion = 1.2,
+  opacity = 0.55,
   className,
   style,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const materialRef = useRef<THREE.ShaderMaterial | null>(null);
-  const animationFrameRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
 
     const container = containerRef.current;
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
+    const rect = container.getBoundingClientRect();
+    const widthPx = rect.width || window.innerWidth;
+    const heightPx = rect.height || window.innerHeight;
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        powerPreference: "high-performance",
-      });
-    } catch {
-      return;
-    }
-
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
     renderer.setClearColor(0x000000, 0);
-    renderer.setSize(width, height);
+    renderer.setSize(widthPx, heightPx);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    renderer.domElement.style.display = "block";
     container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
+
+    const vertexShader = `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position, 1.0);
+      }
+    `;
+
+    const fragmentShader = `
+      uniform float uTime;
+      uniform vec2 uResolution;
+      uniform float uSpeed;
+      uniform float uScale;
+      uniform float uDistortion;
+      uniform float uOpacity;
+      varying vec2 vUv;
+
+      void main() {
+        vec2 p = (vUv - 0.5) * uScale;
+        float t = uTime * uSpeed * 0.4;
+        
+        // Multi-harmonic silk wave displacement
+        for (float i = 1.0; i < 6.0; i++) {
+          p.x += (0.35 / i) * sin(i * 3.0 * p.y + t + i * 1.5) * uDistortion;
+          p.y += (0.35 / i) * cos(i * 3.0 * p.x + t + i * 1.2) * uDistortion;
+        }
+
+        // Ribbon intensity
+        float wave = abs(sin(p.x * 3.0 + p.y * 2.0));
+        float ribbon = pow(1.0 - wave, 4.0);
+        
+        // Color mapping: Cyber Emerald (#10B981) -> Tech Cyan (#06B6D4) -> Deep Indigo (#3B82F6)
+        vec3 col1 = vec3(0.06, 0.72, 0.50); // Emerald #10B981
+        vec3 col2 = vec3(0.02, 0.71, 0.83); // Cyan #06B6D4
+        vec3 col3 = vec3(0.23, 0.51, 0.96); // Blue #3B82F6
+
+        float colorMix = sin(p.x + t) * 0.5 + 0.5;
+        vec3 finalColor = mix(col1, mix(col2, col3, colorMix), sin(p.y + t * 0.5) * 0.5 + 0.5);
+
+        // Soft vignette fading at edges
+        vec2 centerDist = abs(vUv - 0.5) * 2.0;
+        float edgeFade = 1.0 - smoothstep(0.7, 1.0, max(centerDist.x, centerDist.y));
+
+        float alpha = ribbon * edgeFade * uOpacity;
+        
+        gl_FragColor = vec4(finalColor, alpha);
+      }
+    `;
 
     const material = new THREE.ShaderMaterial({
       uniforms: {
         uTime: { value: 0 },
-        uResolution: { value: new THREE.Vector2(width, height) },
+        uResolution: { value: new THREE.Vector2(widthPx, heightPx) },
         uSpeed: { value: speed },
         uScale: { value: scale },
         uDistortion: { value: distortion },
-        uCurve: { value: curve },
-        uContrast: { value: contrast },
-        uRotation: { value: (rotation * Math.PI) / 180 },
-        uOffsetX: { value: offsetX },
-        uOffsetY: { value: offsetY },
-        uBrightness: { value: brightness },
         uOpacity: { value: opacity },
-        uComplexity: { value: complexity },
-        uFrequency: { value: frequency },
-        uC1: { value: new THREE.Color(colors[0]) },
-        uC2: { value: new THREE.Color(colors[1]) },
-        uC3: { value: new THREE.Color(colors[2]) },
-        uC4: { value: new THREE.Color(colors[3]) },
-        uC5: { value: new THREE.Color(colors[4]) },
-        uC6: { value: new THREE.Color(colors[5]) },
-        uC7: { value: new THREE.Color(colors[6]) },
-        uC8: { value: new THREE.Color(colors[7]) },
       },
       vertexShader,
       fragmentShader,
       transparent: true,
+      depthTest: false,
     });
     materialRef.current = material;
 
@@ -207,46 +122,43 @@ export const SilkWaves: React.FC<SilkWavesProps> = ({
 
     const clock = new THREE.Clock();
     const animate = () => {
-      const elapsedTime = clock.getElapsedTime();
-      material.uniforms.uTime.value = elapsedTime;
-
+      material.uniforms.uTime.value = clock.getElapsedTime();
       renderer.render(scene, camera);
-      animationFrameRef.current = requestAnimationFrame(animate);
+      rafRef.current = requestAnimationFrame(animate);
     };
     animate();
 
     const handleResize = () => {
       if (!container) return;
-      const newWidth = container.clientWidth;
-      const newHeight = container.clientHeight;
-
-      renderer.setSize(newWidth, newHeight);
-      material.uniforms.uResolution.value.set(newWidth, newHeight);
+      const r = container.getBoundingClientRect();
+      const w = r.width || window.innerWidth;
+      const h = r.height || window.innerHeight;
+      if (w > 0 && h > 0) {
+        renderer.setSize(w, h);
+        material.uniforms.uResolution.value.set(w, h);
+      }
     };
 
-    const resizeObserver = new ResizeObserver(handleResize);
-    resizeObserver.observe(container);
+    window.addEventListener("resize", handleResize);
 
     return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-      resizeObserver.disconnect();
-
-      renderer.dispose();
+      window.removeEventListener("resize", handleResize);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      scene.remove(mesh);
       geometry.dispose();
       material.dispose();
+      renderer.dispose();
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [speed, scale, distortion, opacity]);
 
   return (
     <div
       ref={containerRef}
       className={cn(
-        "pointer-events-none absolute inset-0 w-full h-full overflow-hidden bg-transparent",
+        "absolute inset-0 w-full h-full overflow-hidden pointer-events-none",
         className,
       )}
       style={style}

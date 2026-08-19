@@ -16,7 +16,14 @@ export function SkillsBento() {
   const [selectedPod, setSelectedPod] = useState<PodDetail | null>(null);
 
   return (
-    <section id="skills" className="relative py-24 px-4 sm:px-8 max-w-7xl mx-auto">
+    <section id="skills" className="relative py-24 px-4 sm:px-8 max-w-7xl mx-auto overflow-hidden">
+      {/* Cyber Grid Backdrop */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(6,182,212,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(6,182,212,0.03)_1px,transparent_1px)] bg-[size:3.5rem_3.5rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_40%,#000_70%,transparent_100%)] pointer-events-none" />
+
+      {/* Ambient Radial Mesh Glow */}
+      <div className="absolute top-1/3 -left-32 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none animate-pulse" />
+      <div className="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none animate-pulse" />
+
       {/* Pod Inspector Modal */}
       <PodInspectorModal
         pod={selectedPod}

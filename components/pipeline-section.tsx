@@ -8,6 +8,7 @@ import { PipelineStageCard } from "./pipeline/pipeline-stage-card";
 import { PipelineLogsViewer } from "./pipeline/pipeline-logs-viewer";
 import { PipelineManifestViewer } from "./pipeline/pipeline-manifest-viewer";
 import { PipelineMetricsViewer } from "./pipeline/pipeline-metrics-viewer";
+import { RisingLines } from "@/components/ui/rising-lines";
 
 export function PipelineSection() {
   const { t } = useLanguage();
@@ -40,7 +41,16 @@ export function PipelineSection() {
   };
 
   return (
-    <section id="pipeline" className="relative py-24 px-4 sm:px-8 max-w-7xl mx-auto">
+    <section id="pipeline" className="relative py-24 px-4 sm:px-8 max-w-7xl mx-auto overflow-hidden">
+      {/* Background Ascending Laser Particle Flow */}
+      <RisingLines
+        color="#10B981"
+        haloColor="#06B6D4"
+        horizonColor="#064E3B"
+        riseSpeed={0.12}
+        brightness={0.7}
+        className="opacity-45"
+      />
       {/* Section Header */}
       <div className="flex flex-col items-center text-center mb-16">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono mb-4 backdrop-blur-md">

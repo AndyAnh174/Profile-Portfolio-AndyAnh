@@ -6,6 +6,7 @@ import { useLanguage } from "@/context/language-context";
 import { InfrastructureVisualizer } from "@/components/infrastructure-visualizer";
 import { Marquee } from "@/components/ui/marquee";
 import { SilkWaves } from "@/components/ui/silk-waves";
+import { PerspectiveGrid } from "@/components/ui/perspective-grid";
 import {
   SiKubernetes,
   SiDocker,
@@ -73,23 +74,40 @@ export function HeroSection({
 
   return (
     <section className="relative min-h-screen flex flex-col justify-center overflow-hidden pt-28 pb-16 px-4 sm:px-8">
-      {/* Background WebGL Silk Waves */}
+      {/* Layer 1: Background WebGL Silk Waves (Cyber Ribbon Waves) */}
       <SilkWaves
         speed={0.5}
-        scale={2.0}
-        opacity={0.3}
-        className="absolute inset-0"
+        scale={2.2}
+        distortion={1.1}
+        opacity={0.6}
+        className="z-0"
       />
 
-      {/* Cyber Subtle Grid Matrix */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_40%,#000_70%,transparent_100%)] pointer-events-none" />
+      {/* Layer 2: 3D Perspective Grid (SRE Control Room Floor Grid) */}
+      <div className="absolute inset-x-0 bottom-0 h-[400px] z-0 overflow-hidden pointer-events-none">
+        <PerspectiveGrid
+          width="100%"
+          height={400}
+          speed={0.4}
+          color="#10B981"
+          gridScale={1.2}
+          lineThickness={1.6}
+          opacity={0.85}
+          curve={0.12}
+          bottomFade="#030712"
+          className="w-full h-full"
+        />
+      </div>
 
-      {/* Hero Grid Container */}
+      {/* Layer 3: Vignette & Radial Contrast Shield */}
+      <div className="absolute inset-0 bg-radial-[ellipse_80%_60%_at_50%_35%] from-transparent via-black/40 to-[#030712] pointer-events-none z-1" />
+
+      {/* Hero Content Container */}
       <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center mb-14">
         {/* Left Column: Profile & Mission */}
         <div className="lg:col-span-6 flex flex-col items-start text-left">
           {/* Status Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/40 text-emerald-400 text-xs font-mono mb-6 backdrop-blur-md shadow-lg shadow-emerald-950/40">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/50 text-emerald-400 text-xs font-mono mb-6 backdrop-blur-md shadow-lg shadow-emerald-950/40">
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>{t.hero.badge}</span>
           </div>
@@ -111,7 +129,7 @@ export function HeroSection({
           </p>
 
           {/* Quick CLI Trigger Bar */}
-          <div className="w-full max-w-md mb-8 flex items-center gap-2 p-2 rounded-2xl bg-black/60 border border-white/10 backdrop-blur-xl">
+          <div className="w-full max-w-md mb-8 flex items-center gap-2 p-2 rounded-2xl bg-black/70 border border-white/15 backdrop-blur-xl shadow-2xl">
             <div className="flex items-center gap-2 px-3 text-xs font-mono text-zinc-400 w-full truncate">
               <span className="text-emerald-400 font-bold">$</span>
               <span className="truncate text-zinc-200">{curlCommand}</span>
@@ -129,7 +147,7 @@ export function HeroSection({
             </button>
             <button
               onClick={onOpenTerminal}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono bg-emerald-500 hover:bg-emerald-400 text-black font-bold transition-all cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono bg-emerald-500 hover:bg-emerald-400 text-black font-bold transition-all cursor-pointer shrink-0 shadow-lg shadow-emerald-500/20"
             >
               <FaTerminal className="h-3 w-3" />
               <span>CLI</span>
@@ -138,15 +156,15 @@ export function HeroSection({
 
           {/* Quick Metrics */}
           <div className="grid grid-cols-3 gap-3 w-full max-w-md">
-            <div className="p-3 rounded-2xl border border-white/[0.08] bg-black/40 backdrop-blur-md">
+            <div className="p-3.5 rounded-2xl border border-white/[0.08] bg-black/60 backdrop-blur-xl shadow-lg">
               <div className="text-xs font-mono text-zinc-400">{t.hero.uptimeBadge}</div>
               <div className="text-xl font-bold font-mono text-emerald-400 mt-0.5">99.999%</div>
             </div>
-            <div className="p-3 rounded-2xl border border-white/[0.08] bg-black/40 backdrop-blur-md">
+            <div className="p-3.5 rounded-2xl border border-white/[0.08] bg-black/60 backdrop-blur-xl shadow-lg">
               <div className="text-xs font-mono text-zinc-400">{t.hero.coresBadge}</div>
               <div className="text-xl font-bold font-mono text-cyan-400 mt-0.5">56T / 196G</div>
             </div>
-            <div className="p-3 rounded-2xl border border-white/[0.08] bg-black/40 backdrop-blur-md">
+            <div className="p-3.5 rounded-2xl border border-white/[0.08] bg-black/60 backdrop-blur-xl shadow-lg">
               <div className="text-xs font-mono text-zinc-400">{t.hero.cveBadge}</div>
               <div className="text-xl font-bold font-mono text-red-400 mt-0.5">2</div>
             </div>
@@ -159,19 +177,26 @@ export function HeroSection({
         </div>
       </div>
 
-      {/* Infinite Tech Marquee */}
-      <div className="relative w-full max-w-7xl mx-auto mt-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-        <Marquee pauseOnHover className="py-2 [--duration:35s]">
-          {techMarquee.map((tech, idx) => {
-            const TechIcon = tech.icon;
+      {/* Enterprise Tech Marquee Strip */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto mt-4 pt-8 border-t border-white/[0.06]">
+        <div className="text-[11px] font-mono uppercase tracking-widest text-zinc-500 text-center mb-6 font-semibold">
+          {t.hero.marqueeTitle}
+        </div>
+
+        <Marquee pauseOnHover className="[--duration:30s] py-2">
+          {techMarquee.map((item, idx) => {
+            const Icon = item.icon;
             return (
               <div
                 key={idx}
-                className="flex items-center gap-2 px-4 py-2 mx-2 rounded-2xl bg-black/50 border border-white/[0.06] backdrop-blur-md hover:border-white/20 transition-all cursor-default"
+                className="flex items-center gap-2.5 px-4 py-2 mx-2 rounded-2xl bg-black/60 border border-white/[0.08] backdrop-blur-xl hover:border-emerald-500/40 transition-all group"
               >
-                <TechIcon className="h-4 w-4 shrink-0" style={{ color: tech.color }} />
-                <span className="text-xs font-mono text-zinc-200 font-medium whitespace-nowrap">
-                  {tech.name}
+                <Icon
+                  className="h-4 w-4 transition-transform group-hover:scale-110"
+                  style={{ color: item.color }}
+                />
+                <span className="text-xs font-mono text-zinc-300 font-medium">
+                  {item.name}
                 </span>
               </div>
             );

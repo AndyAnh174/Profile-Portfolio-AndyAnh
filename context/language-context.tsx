@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { LanguageTransitionOverlay } from "@/components/ui/language-transition-overlay";
 
 export type Locale = "en" | "vi";
 
@@ -450,6 +451,8 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
+  const [isSwitching, setIsSwitching] = useState(false);
+  const [targetLocale, setTargetLocale] = useState<Locale | null>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem("portfolio_lang") as Locale | null;
@@ -458,14 +461,25 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const setLocale = (newLocale: Locale) => {
+  const triggerSwitchAnimation = (newLocale: Locale) => {
+    setTargetLocale(newLocale);
+    setIsSwitching(true);
     setLocaleState(newLocale);
     localStorage.setItem("portfolio_lang", newLocale);
+
+    setTimeout(() => {
+      setIsSwitching(false);
+    }, 950);
+  };
+
+  const setLocale = (newLocale: Locale) => {
+    if (newLocale === locale) return;
+    triggerSwitchAnimation(newLocale);
   };
 
   const toggleLocale = () => {
     const next = locale === "vi" ? "en" : "vi";
-    setLocale(next);
+    triggerSwitchAnimation(next);
   };
 
   return (
@@ -478,6 +492,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
+      <LanguageTransitionOverlay
+        isSwitching={isSwitching}
+        targetLocale={targetLocale}
+      />
     </LanguageContext.Provider>
   );
 }
